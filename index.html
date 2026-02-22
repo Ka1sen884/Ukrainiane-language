@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>День української мови</title>
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    margin-top: 40px;
+    background: linear-gradient(to right, #0057b7, #ffd700);
+    color: white;
+}
+h1 { font-size: 28px; }
+#letter { font-size: 60px; margin: 20px; }
+#timer, #readyCount { font-size: 20px; margin: 10px; }
+input { padding: 8px; font-size: 18px; width: 200px; }
+button {
+    padding: 10px 20px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 5px;
+}
+#scoreboard { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<h1>День української мови 🇺🇦</h1>
+
+<div id="letter">?</div>
+<div id="timer">Час: 30</div>
+
+<input id="answer" type="text" placeholder="Введите слово" />
+<button onclick="submitAnswer()">Я готовий</button>
+
+<div id="scoreboard"></div>
+
+<button onclick="startRound()">Начать раунд</button>
+
+<script>
+const letters = "АБВГДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЮЯ";
+let timeLeft = 30;
+let timer;
+let playersReady = 0;
+let totalPlayers = 2; // <-- сюда поставь количество игроков
+let players = {}; // храним имена и очки
+let currentLetter = "";
+
+function startRound() {
+    currentLetter = letters[Math.floor(Math.random() * letters.length)];
+    document.getElementById("letter").innerText = currentLetter;
+    timeLeft = 30;
+    playersReady = 0;
+    document.getElementById("answer").value = "";
+    updateScoreboard();
+    
+    clearInterval(timer);
+    timer = setInterval(function() {
+        timeLeft--;
+        document.getElementById("timer").innerText = "Час: " + timeLeft;
+        if(timeLeft <= 0){
+            nextRound();
+        }
+    }, 1000);
+}
+
+function submitAnswer() {
+    let answer = document.getElementById("answer").value.trim();
+    if(answer === "") return;
+
+    let playerName = prompt("Введите своё имя:");
+    if(!players[playerName]) players[playerName] = 0;
+
+    // проверка на первую букву
+    if(answer[0].toUpperCase() === currentLetter){
+        players[playerName] += 1;
+        alert("Верно! +1 бал");
+    } else {
+        alert("Неверно! Нет баллов");
+    }
+
+    playersReady++;
+    updateScoreboard();
+
+    if(playersReady >= totalPlayers){
+        nextRound();
+    }
+
+    document.getElementById("answer").value = "";
+}
+
+function updateScoreboard() {
+    let html = "<h2>Счёт:</h2>";
+    for(let p in players){
+        html += <p>${p}: ${players[p]}</p>;
+    }
+    document.getElementById("scoreboard").innerHTML = html;
+}
+
+function nextRound() {
+    clearInterval(timer);
+    alert("Раунд завершён!");
+    startRound();
+}
+</script>
+
+</body>
+</html>
